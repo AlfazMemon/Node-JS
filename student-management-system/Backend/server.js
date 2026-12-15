@@ -2,6 +2,7 @@ const express = require("express")
 const dotenv = require("dotenv");
 
 const connectDB = require("./config/db");
+const Student = require("./models/Student");
 
 dotenv.config();
 
@@ -32,12 +33,12 @@ app.get("/about", (req, res) => {
 
 //Get All Student
 
-app.get("/api/students", (req, res) => {
-    res.status(200).json({
-        message: "Student fetched Successfully",
-        data: students
-    })
-})
+// app.get("/api/students", (req, res) => {
+//     res.status(200).json({
+//         message: "Student fetched Successfully",
+//         data: students
+//     })
+// })
 
 //Single Student
 
@@ -59,30 +60,30 @@ app.get("/api/students/:id", (req, res) => {
     })
 })
 
-app.post("/api/students", (req, res) => {
-    const { name, course } = req.body
+// app.post("/api/students", (req, res) => {
+//     const { name, course } = req.body
 
-    if (!name || !course) {
-        return res.status(400).json({
-            message: "Name and Course are required"
-        })
-    }
+//     if (!name || !course) {
+//         return res.status(400).json({
+//             message: "Name and Course are required"
+//         })
+//     }
 
-    const newStudent = {
-        id: students.length > 0
-            ? Math.max(...students.map(s => s.id)) + 1
-            : 1,
-        name: name,
-        course: course
-    }
+//     const newStudent = {
+//         id: students.length > 0
+//             ? Math.max(...students.map(s => s.id)) + 1
+//             : 1,
+//         name: name,
+//         course: course
+//     }
 
-    students.push(newStudent)
+//     students.push(newStudent)
 
-    res.status(201).json({
-        message: "Student Added Successfully",
-        data: newStudent
-    })
-})
+//     res.status(201).json({
+//         message: "Student Added Successfully",
+//         data: newStudent
+//     })
+// })
 
 //Update
 
@@ -134,6 +135,124 @@ app.delete("/api/students/:id", (req, res) => {
         message: "Student deleted Successfully",
         data: deleteStudent[0]
     })
+})
+
+
+const mongoose = require("mongoose");
+
+app.get("/test-db", async (req, res) => {
+
+    try {
+
+        const result = await mongoose.connection.db
+            .collection("test")
+            .insertOne({
+                message: "My first MongoDB record",
+                createdAt: new Date()
+            });
+
+        res.json({
+            message: "Dat a inserted successfully",
+            insertedId: result.insertedId
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+
+    }
+});
+
+//Add Student
+
+app.post("/api/students",async (req,res)=>{
+    try{
+        const{
+            name,
+            email,
+            mobile,
+            course,
+            fees,
+            address,
+        } = req.body
+
+        const newStudent = new Student({
+            name,
+            email,
+            mobile,
+            course,
+            fees,
+            address
+        })
+
+        //Save Student
+
+        const SavedStudent =await newStudent.save()
+
+        //response
+
+        res.status(201).json({
+            message : "Student Added Successfully",
+            data : SavedStudent
+        })
+    }
+
+
+
+    catch(error){
+        res.status(404).json({
+            message : "Student insertion Failed",
+            error : error.message
+        })
+    }
+})
+
+// Get All student
+
+app.get("/api/students",async (req,res)=>{
+
+    try{
+
+        const students = await Student.find()
+
+        res.status(200).json({
+            success : true,
+            total : students.length,
+            data : students
+        })
+    }
+    catch(error){
+        res.status(500).json({
+            success : false,
+            message : error.message
+        })
+    }
+})
+
+// Get Single 
+
+app.get("/api/students",async (req,res)=>{
+    try{
+        const id = req.params.id
+        const student = await students.findById(id)
+
+        if(!student){
+            return res.status(404).json({
+                success : false,
+                message :"Student not found"
+            })
+        }
+
+        res.status(200).json({
+            success : true,
+            data : student
+        })
+    }
+    catch(error){
+
+    }
 })
 
 //Start Server
