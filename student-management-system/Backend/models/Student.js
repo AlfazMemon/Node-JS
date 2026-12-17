@@ -1,14 +1,14 @@
-const mongoose = require("mongoose")
 
-const StudentSchema = new mongoose.Schema({
-    // Student Name
+const mongoose = require("mongoose");
+
+const studentSchema = new mongoose.Schema({
+
     name: {
         type: String,
         required: true,
         trim: true
     },
 
-    // Student Email
     email: {
         type: String,
         required: true,
@@ -17,43 +17,42 @@ const StudentSchema = new mongoose.Schema({
         trim: true
     },
 
-    // Student Mobile Number
     mobile: {
         type: String,
-        required: true,
-        trim: true
+        required: true
     },
 
-    // Student Course
     course: {
         type: String,
         required: true
     },
 
-    // Course Fees
     fees: {
         type: Number,
-        default: 0
+        default: 0,
+        min: 0
     },
 
-    // Student Address
     address: {
         type: String,
         default: ""
     },
-    // Student Status
+
+    // Student Profile Image Path
+    image: {
+        type: String,
+        default: ""
+    },
+
     status: {
         type: Boolean,
         default: true
     }
 
-},{
-    timestamps : true
+}, {
+    timestamps: true
+});
 
-})
+const Student = mongoose.model("Student", studentSchema);
 
-//Model
-
-const Student = mongoose.model("Student",StudentSchema)
-
-module.exports = Student ;
+module.exports = Student;
